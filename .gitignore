@@ -1,0 +1,10 @@
+﻿.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+uploads/*
+!uploads/.gitkeep
+project_all_files.txt
+*.db
+*.sqlite3

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading dashboard-heading"><div><p class="eyebrow">Student dashboard</p><h1>Welcome, {{ session.name }}</h1>{% if group %}<p class="muted">{{ group.cycle_name }}{% if group.semester %} &middot; {{ group.semester }}{% endif %} &middot; {{ group.start_date }} to {{ group.end_date }}</p>{% endif %}</div>{% if group and not archived_project %}<a class="button primary" href="{{ url_for('student_proposal') }}">{{ 'Submit proposal' if not project else 'View proposal' }}</a>{% endif %}</div>
+{% if group %}
+<section class="info-grid">
+  <article class="panel"><p class="eyebrow">Group</p><h2>{{ group.group_name }}</h2><p class="muted">{{ members|length }} member(s) &middot; <span class="badge {{ group.group_status }}">{{ group.group_status }}</span></p></article>
+  <article class="panel"><p class="eyebrow">Guide</p><h2>{{ group.guide_name or 'Not allocated yet' }}</h2><p class="muted">{{ group.guide_email or 'The administrator will allocate a guide.' }}</p></article>
+  <article class="panel"><p class="eyebrow">Project status</p>{% if project %}<h2>{{ project.title }}</h2><span class="badge {{ project.status }}">{{ project.status|replace('_', ' ') }}</span>{% elif archived_project %}<h2>{{ archived_project.title }}</h2><span class="badge inactive">Archived</span><p class="muted">This project is unavailable while it is in the administrator archive.</p>{% else %}<h2>Proposal not submitted</h2><p class="muted">Submit your project idea after your group is finalized and a guide is allocated.</p>{% endif %}</article>
+</section>
+{% if project %}
+<section class="summary-grid">
+  <a class="panel summary-card" href="{{ url_for('student_modules') }}"><span>Module progress</span><strong>{{ modules|selectattr('display_status', 'equalto', 'completed')|list|length }}/{{ modules|length }}</strong><small>modules completed</small></a>
+  <a class="panel summary-card" href="{{ url_for('student_documents') }}"><span>Documentation</span><strong>{{ document_summary.reviewed or 0 }}/{{ document_summary.total }}</strong><small>required documents reviewed</small></a>
+  <a class="panel summary-card" href="{{ url_for('student_viva') }}"><span>Viva readiness</span><strong>{{ readiness.percentage }}%</strong><small>{{ readiness.completed or 0 }}/{{ readiness.total }} checklist items complete</small></a>
+  <a class="panel summary-card" href="{{ url_for('student_final_review') }}"><span>Final review</span><strong>{% if final_review %}{{ final_review.status|replace('_', ' ')|title }}{% else %}Pending{% endif %}</strong><small>{% if final_review %}{{ final_review.reviewed_at }}{% else %}Not reviewed yet{% endif %}</small></a>
+</section>
+{% endif %}
+<section class="dashboard-columns">
+  <section class="panel"><div class="panel-heading"><h2>Upcoming reviews</h2><a href="{{ url_for('student_reviews') }}">All reviews</a></div>{% if upcoming_reviews %}<div class="review-list">{% for review in upcoming_reviews[:4] %}<article><div><strong>{{ review.review_name }}</strong><span class="badge {% if review.reminder == 'Overdue' %}rejected{% else %}submitted{% endif %}">{{ review.reminder }}</span></div><p class="muted">{{ review.scheduled_date }}</p></article>{% endfor %}</div>{% else %}<p class="empty">No review schedule is available yet.</p>{% endif %}</section>
+  <section class="panel"><div class="panel-heading"><h2>Recent teacher feedback</h2><a href="{{ url_for('student_proposal') }}">Proposal</a></div>{% if reviews %}<div class="review-list">{% for review in reviews[:3] %}<article><div><span class="badge {{ review.decision }}">{{ review.decision|replace('_', ' ') }}</span><strong>{{ review.teacher_name }}</strong></div><p>{{ review.remarks or 'No written remarks.' }}</p><small>{{ review.reviewed_at }}</small></article>{% endfor %}</div>{% else %}<p class="empty">Feedback will appear here after your guide reviews the proposal.</p>{% endif %}</section>
+</section>
+{% if project and modules %}
+<section class="panel module-progress"><div class="panel-heading"><h2>Module progress</h2><a href="{{ url_for('student_modules') }}">Manage modules</a></div><table><thead><tr><th>Module</th><th>Deadline</th><th>Progress</th><th>Status</th></tr></thead><tbody>{% for module in modules %}<tr><td>{{ module.module_name }}</td><td>{{ module.deadline or '—' }}</td><td>{{ module.current_progress_percentage }}%</td><td><span class="badge {{ module.display_status }}">{{ module.display_status|replace('_', ' ') }}</span></td></tr>{% endfor %}</tbody></table></section>
+{% endif %}
+{% if similarity_alerts %}<section class="panel warning-panel"><div class="panel-heading"><h2>Possible similar projects</h2></div><p class="muted">These are warnings only. Your guide makes the academic decision.</p>{% for alert in similarity_alerts %}<p><strong>{{ alert.match_score }}%</strong> similar to: {{ alert.similar_title }}</p>{% endfor %}</section>{% endif %}
+{% else %}<section class="panel empty-state"><h2>You are not in a current group yet.</h2><p class="muted">Your administrator will enroll you in a project cycle and assign your group. Return here once that is done.</p></section>{% endif %}
+{% endblock %}

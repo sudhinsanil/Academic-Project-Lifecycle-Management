@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{{ url_for('student_modules') }}">← Back to module plan</a>
+<div class="page-heading"><div><p class="eyebrow">Module workspace</p><h1>{{ module.module_name }}</h1><p class="muted">{{ module.description or 'No description has been added yet.' }}</p></div><span class="badge {{ module.display_status }}">{{ module.display_status|replace('_',' ') }}</span></div>
+{% if plan_approved %}<section class="panel form-note"><strong>Approved plan.</strong> The module name and team assignment are locked. Request a change if the plan needs to be updated.</section>{% endif %}
+<section class="two-column">
+  <section class="panel">
+    <h2>Team assignment</h2>
+    <p class="muted">Choose the group members responsible for this module.</p>
+    {% if plan_approved %}
+      <ul class="people-list">{% for m in members %}{% if m.user_id in assigned_ids %}<li><strong>{{ m.name }}</strong></li>{% endif %}{% else %}<li class="empty">No one is assigned to this module.</li>{% endfor %}</ul>
+    {% else %}
+      <form method="post" action="{{ url_for('update_module_assignments', module_id=module.module_id) }}" class="stacked-form">{% for m in members %}<label class="assignment-option"><input type="checkbox" name="student_ids" value="{{ m.user_id }}" {% if m.user_id in assigned_ids %}checked{% endif %}><span>{{ m.name }}</span></label>{% endfor %}<button class="button secondary">Save team assignment</button></form>
+      <p><a href="{{ url_for('edit_module', module_id=module.module_id) }}">Edit module name, description, or dates</a></p>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <h2>Module workflow</h2>
+    <p class="muted"><strong>Automatic progress:</strong> planned 0%, in progress 50%, submitted to guide 90%, completed 100%.</p>
+    {% if assigned_to_me and project.status != 'completed' and module.status in ('pending', 'changes_required', 'delayed') %}<form method="post" action="{{ url_for('start_module', module_id=module.module_id) }}"><button class="button primary">Start module</button></form>{% elif project.status == 'completed' %}<p class="muted">This completed module is read-only.</p>{% elif not assigned_to_me %}<p class="muted">Only assigned members can start or submit this module.</p>{% elif module.status == 'submitted_for_review' %}<p class="form-note"><strong>Submitted to guide.</strong> Await feedback or completion.</p>{% elif module.status == 'completed' %}<p class="form-note"><strong>Completed by guide.</strong> This module is now final.</p>{% else %}<p class="form-note"><strong>In progress.</strong> Submit when all planned work is complete.</p>{% endif %}
+    {% if project.status != 'completed' and assigned_to_me and module.status == 'in_progress' %}<form method="post" action="{{ url_for('submit_module_for_review', module_id=module.module_id) }}"><button class="button secondary">Submit for guide review</button></form>{% endif %}
+  </section>
+</section>
+<section class="panel"><h2>Module activity</h2><p class="muted">Progress is based on the recorded module status, so there are no manual percentage entries.</p><h2>Guide feedback</h2>{% for r in module_reviews %}<p><span class="badge {{ r.decision }}">{{ r.decision|replace('_',' ') }}</span> {{ r.remarks or 'No remarks' }}</p>{% else %}<p class="empty">No guide feedback yet.</p>{% endfor %}</section>
+{% endblock %}

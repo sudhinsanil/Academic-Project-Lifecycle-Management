@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{{ url_for('users') }}">&larr; Accounts</a>
+<h1>Edit account</h1>
+<form method="post" class="panel stacked-form">
+  <label>Full name<input name="name" value="{{ person.name }}" required></label>
+  <label>Email<input type="email" name="email" value="{{ person.email }}" required></label>
+  <label>Phone<input name="phone_number" value="{{ person.phone_number or '' }}"></label>
+  <label>Skills<textarea name="skills" placeholder="Python, MySQL, UI design">{{ person.skills or '' }}</textarea></label>
+  <label>Role<select name="role"><option value="student" {% if person.role == 'student' %}selected{% endif %}>Student</option><option value="teacher" {% if person.role == 'teacher' %}selected{% endif %}>Faculty / Guide</option></select></label>
+  <div class="password-reset"><h2>Reset password</h2><p class="muted">Leave this blank to keep the current password. The person must replace a reset password when they next sign in.</p><label>Temporary password<input type="password" name="reset_password" minlength="8" autocomplete="new-password"></label></div>
+  <button class="button primary">Save changes</button>
+</form>
+{% endblock %}

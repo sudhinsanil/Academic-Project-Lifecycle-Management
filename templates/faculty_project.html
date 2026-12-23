@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{{ url_for('teacher_dashboard') }}">← Faculty dashboard</a>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">{{ project.cycle_name }} · {{ project.group_name }}</p>
+    <h1>{{ project.title }}</h1>
+    <p>{{ project.description }}</p>
+  </div>
+  <span class="badge {{ project.status }}">{{ project.status|replace('_', ' ') }}</span>
+</div>
+
+{% if project_locked %}
+<section class="panel"><p class="form-note"><strong>Completed project record.</strong> This project is read-only because its lifecycle and final result have been recorded.</p></section>
+{% endif %}
+
+<section class="two-column">
+  <section class="panel">
+    <h2>Proposal decision</h2>
+    {% if project_locked %}
+      <p class="form-note"><strong>Proposal approved and completed.</strong> This is retained as the final academic record.</p>
+    {% elif proposal_review_allowed %}
+      <form method="post" class="stacked-form"><input type="hidden" name="action" value="proposal">
+        <label>Decision<select name="decision"><option value="approved">Approve</option><option value="changes_required">Request changes</option><option value="rejected">Reject</option></select></label>
+        <label>Remarks<textarea name="remarks"></textarea></label><button class="button primary">Save proposal review</button>
+      </form>
+    {% elif proposal_reopen_allowed %}
+      <p class="form-note"><strong>Proposal approved.</strong> {% if modules %}The student team has submitted its module plan for your review below.{% else %}It is now available to the student team for module planning.{% endif %}</p>
+      <form method="post" class="stacked-form"><input type="hidden" name="action" value="reopen_proposal">
+        <label>Reason for revision<textarea name="remarks" required placeholder="Explain what the students must revise before they resubmit."></textarea></label>
+        <button class="button secondary">Request proposal revision</button>
+      </form>
+    {% else %}
+      <p class="form-note"><strong>Proposal decision recorded.</strong> A new review is available only when the students submit a revised proposal.</p>
+    {% endif %}
+    {% if proposal_history %}<h3>Decision history</h3>{% for item in proposal_history %}<p><span class="badge {{ item.decision }}">{{ item.decision|replace('_', ' ') }}</span> {{ item.remarks or '' }}</p>{% endfor %}{% endif %}
+    {% if alerts %}<h3>Similarity warnings</h3>{% for a in alerts %}<p>{{ a.match_score }}% similar to {{ a.similar_title }}</p>{% endfor %}{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Group members</h2><p class="muted">Students in this project group</p>
+    {% for member in members %}<p><strong>{{ member.name }}</strong><br><span class="muted">{{ member.email }}</span><br><small class="muted">Skills: {{ member.skills or 'Not recorded' }}</small></p>{% else %}<p class="empty">No students have been assigned to this group.</p>{% endfor %}
+    <h3>Module plan</h3>
+    {% if project_locked %}<p class="form-note"><strong>Module plan completed.</strong> The recorded modules and assignments are shown below.</p>
+    {% elif plan_approved %}<p class="form-note"><strong>Module plan approved.</strong> Students can now start their assigned work. Any later scope or assignment change must use a change request.</p>
+    {% elif not plan_review_allowed %}<p class="form-note"><strong>Waiting for proposal revision.</strong> The module plan can be reviewed after the revised proposal is approved.</p>
+    {% elif modules %}<p class="muted">Confirm the module names and responsible students before approving the plan.</p><div class="review-list">{% for m in modules %}<p><strong>{{ m.module_name }}</strong><br><span class="muted">Responsible: {{ m.assigned_names or 'No student assigned yet' }}</span></p>{% endfor %}</div><form method="post" class="stacked-form"><input type="hidden" name="action" value="plan"><select name="decision"><option value="approved">Approve plan</option><option value="changes_required">Request changes</option></select><textarea name="remarks" placeholder="Plan remarks"></textarea><button class="button secondary">Save plan decision</button></form>
+    {% else %}<p class="form-note"><strong>Waiting for modules.</strong> The students have not added their module plan yet. They must add at least one module before you can review it.</p>{% endif %}
+  </section>
+</section>
+
+<section class="panel"><h2>Modules, assignments &amp; progress</h2><p class="muted">{{ 'Recorded module completion and responsibility.' if project_locked else 'Each module appears here after students add it. Assign the responsible students from this table.' }}</p>
+  <table><thead><tr><th>Module</th><th>Assigned students</th><th>Progress</th><th>Status</th><th>Review decision</th></tr></thead><tbody>
+  {% for m in modules %}<tr><td><strong>{{ m.module_name }}</strong><br><small>{{ m.description or '' }}</small></td><td>
+    {% if project_locked or plan_approved %}{{ m.assigned_names or 'Not assigned' }}{% if plan_approved and not project_locked %}<br><small class="muted">Locked after plan approval — use a change request.</small>{% endif %}
+    {% else %}<form method="post" action="{{ url_for('teacher_module_assignments', project_id=project.project_id, module_id=m.module_id) }}" onsubmit="return this.querySelector('input[name=student_ids]:checked') || confirm('No students are selected. Saving will remove every assignment from this module. Continue?')">{% for member in members %}<label class="assignment-option"><input type="checkbox" name="student_ids" value="{{ member.user_id }}" {% if member.user_id in assignments_by_module.get(m.module_id, []) %}checked{% endif %}><span>{{ member.name }}</span></label>{% endfor %}<button class="text-action">Save tasks</button></form>{% endif %}
+  </td><td>{{ m.current_progress_percentage }}%</td><td><span class="badge {{ m.display_status }}">{{ m.display_status|replace('_', ' ') }}</span></td><td>
+    {% if project_locked or m.status == 'completed' %}<span class="badge completed">Completed</span>{% if not project_locked %}<br><small class="muted">Final academic record</small>{% endif %}
+    {% else %}<form method="post" class="inline-form"><input type="hidden" name="action" value="module"><input type="hidden" name="module_id" value="{{ m.module_id }}"><select name="decision"><option value="completed">Complete</option><option value="changes_required">Corrections</option></select><input name="remarks" placeholder="Remarks"><button class="text-action">Save</button></form>{% endif %}
+  </td></tr>{% else %}<tr><td colspan="5" class="empty">No modules have been created by the students yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section class="panel"><h2>Documents</h2>{% for d in documents %}{% if project_locked %}<p><strong>{{ d.document_name }} v{{ d.version_number }}</strong> <span class="badge {{ d.status }}">{{ d.status|replace('_', ' ') }}</span> <a href="{{ url_for('teacher_download_document', document_id=d.document_id) }}">Download</a></p>{% else %}<form method="post" class="inline-form"><input type="hidden" name="action" value="document"><input type="hidden" name="document_id" value="{{ d.document_id }}"><strong>{{ d.document_name }} v{{ d.version_number }}</strong><span class="badge {{ d.status }}">{{ d.status|replace('_', ' ') }}</span><a href="{{ url_for('teacher_download_document', document_id=d.document_id) }}">Download</a><select name="decision"><option value="reviewed">Approve</option><option value="changes_required">Request correction</option></select><input name="remarks" placeholder="Remarks"><button class="text-action">Review</button></form>{% endif %}{% else %}<p class="empty">No documents uploaded.</p>{% endfor %}</section>
+
+<section class="two-column"><section class="panel"><h2>Pending change requests</h2>{% if not project_locked %}<p class="muted">Approving a reassignment updates the selected module immediately. Submitted and completed modules remain protected from reassignment.</p>{% endif %}{% for c in changes %}<form method="post" class="stacked-form"><input type="hidden" name="action" value="change"><input type="hidden" name="request_id" value="{{ c.request_id }}"><p><strong>{{ c.request_type|title }}</strong>: {{ c.reason }}</p>{% if c.target_names %}<p class="muted"><strong>Proposed assignment:</strong> {{ c.target_names }}</p>{% endif %}{% if c.request_type == 'reassign' %}<select name="decision"><option value="approved">Approve</option><option value="rejected">Reject</option></select>{% else %}<input type="hidden" name="decision" value="rejected"><p class="form-note"><strong>Legacy request.</strong> Only reassignment requests are supported. Close this request and ask the team to submit a reassignment if appropriate.</p>{% endif %}<input name="remarks" placeholder="Comment"><button class="button secondary">{{ 'Decide' if c.request_type == 'reassign' else 'Close request' }}</button></form>{% else %}<p class="empty">No pending requests.</p>{% endfor %}</section>
+<section class="panel"><h2>Scheduled reviews</h2>{% for s in schedules %}{% if project_locked %}<p><strong>{{ s.review_name }} — {{ s.scheduled_date }}</strong><br><span class="badge {{ s.review_status or 'pending' }}">{{ (s.review_status or 'Not recorded')|replace('_', ' ') }}</span>{% if s.progress_summary %} {{ s.progress_summary }}{% endif %}</p>{% else %}<form method="post" class="stacked-form"><input type="hidden" name="action" value="review"><input type="hidden" name="schedule_id" value="{{ s.schedule_id }}"><strong>{{ s.review_name }} — {{ s.scheduled_date }}</strong><select name="review_status"><option value="satisfactory">Satisfactory</option><option value="reviewed">Reviewed</option><option value="corrections_required">Corrections required</option></select><input name="summary" placeholder="Progress summary"><textarea name="remarks" placeholder="Remarks"></textarea><button class="button secondary">Record review</button></form>{% endif %}{% else %}<p class="empty">No scheduled reviews.</p>{% endfor %}</section></section>
+
+<section class="two-column"><section class="panel"><div class="panel-heading"><h2>Viva readiness</h2>{% if not project_locked %}<a href="{{ url_for('teacher_viva_questions', project_id=project.project_id) }}">Manage questions</a>{% endif %}</div>{% for item in checklist %}{% if project_locked %}<p>{{ item.item_name }} <span class="badge completed">Verified</span></p>{% else %}<form method="post" class="inline-form"><input type="hidden" name="action" value="checklist"><input type="hidden" name="item_id" value="{{ item.checklist_item_id }}"><span>{{ item.item_name }}</span><button class="text-action">Mark verified</button></form>{% endif %}{% endfor %}</section>
+<section class="panel"><div class="panel-heading"><h2>Final review</h2><a href="{{ url_for('teacher_final_review_sheet', project_id=project.project_id) }}">View / print sheet</a></div>{% if project_locked %}<p class="form-note"><strong>Final review completed.</strong> The project is closed with its published result.</p>{% elif completion_gaps %}<p class="form-note"><strong>Final review is not available yet.</strong> Complete the following first:</p><ul class="people-list">{% for gap in completion_gaps %}<li>{{ gap|capitalize }}</li>{% endfor %}</ul>{% else %}<form method="post" class="stacked-form"><input type="hidden" name="action" value="final"><select name="decision"><option value="ready">Ready for examination</option><option value="corrections_required">Corrections required</option></select><textarea name="remarks" placeholder="Final remarks"></textarea><button class="button primary">Save final review</button></form>{% endif %}</section></section>
+
+<section class="panel"><h2>Final result</h2>{% if project_locked and final_result %}<p><span class="badge {{ final_result.result_status }}">{{ final_result.result_status|replace('_', ' ') }}</span> {{ final_result.result_text }}</p>{% elif project_locked %}<p class="empty">No final result has been recorded.</p>{% elif completion_gaps %}<p class="form-note"><strong>Final result is locked.</strong> Complete the final-review requirements first.</p>{% elif project.status != 'ready_for_examination' %}<p class="form-note"><strong>Final result is locked.</strong> Record a successful final review first.</p>{% else %}<form method="post" class="stacked-form"><input type="hidden" name="action" value="result"><label>Visibility<select name="decision"><option value="published" {% if final_result and final_result.result_status == 'published' %}selected{% endif %}>Publish to students</option><option value="withheld" {% if final_result and final_result.result_status == 'withheld' %}selected{% endif %}>Keep withheld</option></select></label><label>Result / final message<textarea name="result_text" required placeholder="Example: Project accepted and ready for examination.">{{ final_result.result_text if final_result else '' }}</textarea></label><button class="button primary">Save final result</button></form>{% endif %}</section>
+{% endblock %}

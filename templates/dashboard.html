@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Administration</p><h1>Dashboard</h1></div><a class="button primary" href="{{ url_for('cycles') }}">Create project cycle</a></div>
+<section class="metric-grid">
+  <article><span>Active student accounts</span><strong>{{ student_count }}</strong><a href="{{ url_for('users', role='student') }}">Manage students</a></article>
+  <article><span>Active teacher accounts</span><strong>{{ teacher_count }}</strong><a href="{{ url_for('users', role='teacher') }}">Manage teachers</a></article>
+  <article><span>Active project cycles</span><strong>{{ active_cycle_count }}</strong><a href="{{ url_for('cycles') }}">View all cycles</a></article>
+  <article><span>Current project groups</span><strong>{{ group_count }}</strong><a href="{{ url_for('admin_monitoring') }}">Monitor groups</a></article>
+  <article><span>Current projects</span><strong>{{ project_count }}</strong><a href="{{ url_for('admin_monitoring') }}">View projects</a></article>
+  <article><span>Approved projects</span><strong>{{ approved_project_count }}</strong><a href="{{ url_for('admin_monitoring') }}">View status</a></article>
+  <article><span>Pending proposals</span><strong>{{ pending_proposal_count }}</strong><a href="{{ url_for('admin_monitoring') }}">Review queue</a></article>
+  <article><span>Completed projects</span><strong>{{ completed_project_count }}</strong><a href="{{ url_for('admin_monitoring') }}">View status</a></article>
+  <article><span>Upcoming reviews</span><strong>{{ upcoming_review_count }}</strong><a href="{{ url_for('cycles') }}">Manage schedules</a></article>
+  <article><span>Delayed modules</span><strong>{{ delayed_module_count }}</strong><a href="{{ url_for('admin_monitoring') }}">Check delays</a></article>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Reports</h2></div>
+  <p class="report-links">
+    <a class="button secondary" href="{{ url_for('admin_report', report_name='students') }}">Student report</a>
+    <a class="button secondary" href="{{ url_for('admin_report', report_name='faculty') }}">Faculty report</a>
+    <a class="button secondary" href="{{ url_for('admin_report', report_name='groups') }}">Group report</a>
+    <a class="button secondary" href="{{ url_for('admin_report', report_name='projects') }}">Project report</a>
+    <a class="button secondary" href="{{ url_for('admin_report', report_name='reviews') }}">Review report</a>
+    <a class="button secondary" href="{{ url_for('admin_report', report_name='documents') }}">Documentation report</a>
+  </p>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Recent project cycles</h2><a href="{{ url_for('cycles') }}">All project cycles</a></div>
+  {% if cycles %}
+  <table><thead><tr><th>Cycle</th><th>Dates</th><th>Status</th><th>Students</th><th>Groups</th><th></th></tr></thead><tbody>
+  {% for cycle in cycles %}<tr><td>{{ cycle.cycle_name }}</td><td>{{ cycle.start_date }} – {{ cycle.end_date }}</td><td><span class="badge {{ cycle.status }}">{{ cycle.status|replace('_', ' ') }}</span></td><td>{{ cycle.enrolled_students }}</td><td>{{ cycle.groups_count }}</td><td><a href="{{ url_for('cycle_detail', cycle_id=cycle.cycle_id) }}">Open</a></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="empty">No project cycle exists yet. Create one to begin enrollment.</p>{% endif %}
+</section>
+{% endblock %}

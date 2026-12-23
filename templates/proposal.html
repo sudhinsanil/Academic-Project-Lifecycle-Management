@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{{ url_for('student_dashboard') }}">← My project</a>
+<div class="page-heading"><div><p class="eyebrow">{{ group.group_name }} · {{ group.cycle_name }}</p><h1>Project proposal</h1><p class="muted">Your guide will make the final decision. Similarity checks only create a warning for the guide.</p></div></div>
+{% if is_archived %}
+<section class="panel empty-state"><h2>This project is archived.</h2><p class="muted">Only the administrator can permanently delete it from the archive. Until then, no new proposal can be created for this group.</p></section>
+{% elif editable %}
+<form method="post" class="panel proposal-form stacked-form">
+  <label>Project title<input name="title" required maxlength="300" value="{{ project.title if project else '' }}" placeholder="Example: Academic Project Lifecycle Management System"></label>
+  <label>Category<input name="category" maxlength="100" value="{{ project.category if project and project.category else '' }}" placeholder="Example: Web application"></label>
+  <label>Keywords<input name="keywords" maxlength="500" value="{{ project.keywords if project and project.keywords else '' }}" placeholder="Example: Flask, MySQL, project management"></label>
+  <label>Project description<textarea name="description" required rows="9" placeholder="Briefly explain the problem, intended users, main features, and technology.">{{ project.description if project else '' }}</textarea></label>
+  {% if not group.guide_id %}<p class="form-note">A guide has not been allocated. You may prepare this form, but only an administrator can enable submission by assigning a guide.</p>{% endif %}
+  <button class="button primary">{{ 'Resubmit proposal' if project else 'Submit proposal' }}</button>
+</form>
+{% else %}
+<section class="panel empty-state"><h2>Your proposal is with the guide.</h2><p class="muted">Its current status is <span class="badge {{ project.status }}">{{ project.status|replace('_', ' ') }}</span>. You can edit it only if the guide requests changes or rejects it.</p></section>
+{% endif %}
+{% endblock %}

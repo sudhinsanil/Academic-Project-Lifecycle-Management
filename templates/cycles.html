@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Academic years</p><h1>Project cycles</h1></div></div>
+<section class="two-column">
+  <form method="post" class="panel stacked-form">
+    <h2>Create project cycle</h2>
+    <label>Cycle name<input name="cycle_name" placeholder="MCA Semester 3 Mini Project — 2026" required maxlength="200"></label>
+    <label>Semester<select name="semester" required><option value="" selected disabled>Select semester</option>{% for number in range(1, 13) %}<option value="Semester {{ number }}">Semester {{ number }}</option>{% endfor %}</select></label>
+    <div class="form-row"><label>Start date<input type="date" name="start_date" required></label><label>End date<input type="date" name="end_date" required></label></div>
+    <div class="form-row"><label>Preferred group size<input type="number" name="preferred_group_size" value="3" min="1" max="20" required></label><label>Maximum group size<input type="number" name="maximum_group_size" value="4" min="1" max="20" required></label></div>
+    <button class="button primary">Create cycle</button>
+  </form>
+  <section class="panel">
+    <div class="panel-heading"><h2>All cycles</h2></div>
+    {% if cycles %}<table><thead><tr><th>Cycle</th><th>Dates</th><th>Status</th><th>Students</th><th>Groups</th><th></th></tr></thead><tbody>
+      {% for cycle in cycles %}<tr><td>{{ cycle.cycle_name }}</td><td>{{ cycle.start_date }} – {{ cycle.end_date }}</td><td><span class="badge {{ cycle.status }}">{{ cycle.status }}</span></td><td>{{ cycle.student_count }}</td><td>{{ cycle.group_count }}</td><td><a href="{{ url_for('cycle_detail', cycle_id=cycle.cycle_id) }}">Manage</a></td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="empty">No project cycles yet.</p>{% endif %}
+  </section>
+</section>
+{% endblock %}

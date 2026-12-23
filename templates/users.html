@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Accounts</p><h1>Students and teachers</h1></div></div>
+<section class="two-column">
+  <form method="post" class="panel stacked-form">
+    <h2>Add account</h2>
+    <label>Full name<input name="name" required maxlength="150"></label>
+    <label>Email address<input type="email" name="email" required maxlength="255"></label>
+    <label>Temporary password<input type="password" name="password" required minlength="8"><small class="muted">The person will be asked to change this on their first sign-in.</small></label>
+    <label>Role<select name="role" required><option value="student">Student</option><option value="teacher">Teacher</option></select></label>
+    <label>Skills (for students)<input name="skills" placeholder="Python, MySQL, UI design"></label>
+    <button class="button primary">Create account</button>
+  </form>
+  <section class="panel">
+    <div class="panel-heading"><h2>Accounts</h2><div class="filters"><a class="{% if not role_filter %}selected{% endif %}" href="{{ url_for('users') }}">All</a><a class="{% if role_filter == 'student' %}selected{% endif %}" href="{{ url_for('users', role='student') }}">Students</a><a class="{% if role_filter == 'teacher' %}selected{% endif %}" href="{{ url_for('users', role='teacher') }}">Teachers</a></div></div>
+    <form method="get" class="inline-form"><input name="q" value="{{ search }}" placeholder="Search name or email"><input type="hidden" name="role" value="{{ role_filter }}"><button class="button secondary">Search</button></form>
+    {% if people %}<table><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    {% for person in people %}<tr><td>{{ person.name }}</td><td>{{ person.role }}</td><td>{{ person.email }}</td><td><span class="badge {{ person.status }}">{{ person.status }}</span></td><td><div class="inline-form"><a href="{{ url_for('edit_user', user_id=person.user_id) }}">Edit</a><form method="post" action="{{ url_for('toggle_user_status', user_id=person.user_id, role=role_filter) }}"><button class="text-action">{{ 'Deactivate' if person.status == 'active' else 'Activate' }}</button></form><form method="post" action="{{ url_for('delete_user', user_id=person.user_id, role=role_filter) }}" onsubmit="return confirm('Delete this account?')"><button class="text-action">Delete</button></form></div></td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="empty">No accounts match this filter.</p>{% endif %}
+  </section>
+</section>
+{% endblock %}

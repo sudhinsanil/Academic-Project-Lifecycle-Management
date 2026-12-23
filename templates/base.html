@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Admin · Academic Projects{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+</head>
+<body>
+  {% if session.role in ('admin', 'student', 'teacher') %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') if session.role == 'admin' else url_for('student_dashboard') if session.role == 'student' else url_for('teacher_dashboard') }}">Academic Projects<span>{{ session.role }}</span></a>
+    <nav>
+      {% if session.role == 'admin' %}
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('users') }}">People</a>
+      <a href="{{ url_for('cycles') }}">Project cycles</a>
+      <a href="{{ url_for('admin_monitoring') }}">Monitoring</a>
+      <a href="{{ url_for('admin_search') }}">Search</a>
+      <a href="{{ url_for('admin_resources') }}">Resources</a>
+      <a href="{{ url_for('admin_support_requests') }}">Support</a>
+      <a href="{{ url_for('account_settings') }}">Account</a>
+      {% elif session.role == 'student' %}
+      <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('student_project_history') }}">Completed projects</a>
+      <a href="{{ url_for('student_profile') }}">Profile</a>
+      <a href="{{ url_for('student_proposal') }}">Proposal</a>
+      <a href="{{ url_for('student_modules') }}">Modules</a>
+      <a href="{{ url_for('student_documents') }}">Documents</a>
+      <a href="{{ url_for('student_reviews') }}">Reviews</a>
+      <a href="{{ url_for('student_viva') }}">Viva</a>
+      <a href="{{ url_for('student_resources') }}">Resources</a>
+      <a href="{{ url_for('student_final_result') }}">Final result</a>
+      <a href="{{ url_for('student_final_review') }}">Review sheet</a>
+      {% else %}
+      <a href="{{ url_for('teacher_dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('teacher_support_requests') }}">Support</a>
+      <a href="{{ url_for('account_settings') }}">Account</a>
+      {% endif %}
+      <form action="{{ url_for('logout') }}" method="post"><button class="link-button">Sign out</button></form>
+    </nav>
+  </header>
+  {% endif %}
+  <main class="container {% block container_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

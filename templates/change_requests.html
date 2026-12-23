@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Approved-plan changes</p><h1>Change requests</h1><p class="muted">Use this only after the guide has approved the module plan. An approved reassignment is applied directly to the selected module.</p></div></div>
+<form method="post" class="panel stacked-form">
+  <input type="hidden" name="request_type" value="reassign">
+  <label>Module<select name="module_id" required><option value="">Select module</option>{% for m in modules %}{% if m.status in ('pending','in_progress','changes_required','delayed') %}<option value="{{ m.module_id }}">{{ m.module_name }}</option>{% endif %}{% endfor %}</select></label>
+  <fieldset><legend>Proposed responsible students</legend><p class="muted">Choose who should be assigned if the guide approves this request.</p>{% for member in members %}<label class="assignment-option"><input type="checkbox" name="requested_student_ids" value="{{ member.user_id }}"><span>{{ member.name }}</span></label>{% endfor %}</fieldset>
+  <label>Reason and requested outcome<textarea name="reason" required placeholder="Explain why the plan must change and what should happen."></textarea></label><button class="button primary">Send request to guide</button>
+</form>
+<section class="panel"><h2>Request history</h2>{% for r in requests %}<article class="review-list"><p><strong>{{ r.request_type|title }}{% if r.module_name %}: {{ r.module_name }}{% endif %}</strong> <span class="badge {{ r.status }}">{{ r.status }}</span></p>{% if r.target_names %}<p><strong>Proposed assignment:</strong> {{ r.target_names }}</p>{% endif %}<p>{{ r.reason }}</p>{% if r.teacher_remark %}<p class="muted"><strong>Guide response:</strong> {{ r.teacher_remark }}</p>{% endif %}</article>{% else %}<p class="empty">No change requests have been sent.</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{{ url_for('student_project_history') }}">← Completed projects</a>
+<div class="page-heading"><div><p class="eyebrow">{{ project.cycle_name }} · {{ project.group_name }}</p><h1>{{ project.title }}</h1><p>{{ project.description }}</p></div><span class="badge completed">Completed</span></div>
+
+<section class="panel"><p class="form-note"><strong>Read-only completed lifecycle.</strong> This record is kept for reference and cannot change your current project work.</p><p class="muted">Guide: {{ project.guide_name or 'Not recorded' }} · {{ project.start_date }} to {{ project.end_date }}</p></section>
+
+<section class="summary-grid">
+  <article class="panel summary-card"><span>Modules</span><strong>{{ modules|selectattr('display_status', 'equalto', 'completed')|list|length }}/{{ modules|length }}</strong><small>completed</small></article>
+  <article class="panel summary-card"><span>Viva readiness</span><strong>{{ readiness.percentage }}%</strong><small>{{ readiness.completed }}/{{ readiness.total }} checklist items verified</small></article>
+  <article class="panel summary-card"><span>Final result</span><strong>{{ final_result.result_status|replace('_', ' ')|title if final_result else 'Not published' }}</strong><small>{{ final_result.published_at if final_result else 'Awaiting publication' }}</small></article>
+</section>
+
+<section class="panel"><h2>Modules and completion</h2><table><thead><tr><th>Module</th><th>Assigned students</th><th>Progress</th><th>Status</th></tr></thead><tbody>{% for module in modules %}<tr><td><strong>{{ module.module_name }}</strong><br><small>{{ module.description or '' }}</small></td><td>{{ module.assigned_names or 'Not assigned' }}</td><td>{{ module.current_progress_percentage }}%</td><td><span class="badge {{ module.display_status }}">{{ module.display_status|replace('_', ' ') }}</span></td></tr>{% else %}<tr><td colspan="4" class="empty">No modules were recorded.</td></tr>{% endfor %}</tbody></table></section>
+
+<section class="panel"><h2>Review history</h2>{% for review in reviews %}<p><strong>{{ review.review_name }} — {{ review.scheduled_date }}</strong><br><span class="badge {{ review.status or 'pending' }}">{{ (review.status or 'Not recorded')|replace('_', ' ') }}</span>{% if review.progress_summary %} {{ review.progress_summary }}{% endif %}{% if review.remarks %}<br><span class="muted">{{ review.remarks }}</span>{% endif %}</p>{% else %}<p class="empty">No reviews were recorded.</p>{% endfor %}</section>
+
+<section class="panel"><h2>Final result</h2>{% if final_result and final_result.result_status == 'published' %}<span class="badge published">Published</span><p>{{ final_result.result_text or 'Your guide has published the final result.' }}</p><p class="muted">Published by {{ final_result.teacher_name }} on {{ final_result.published_at }}</p>{% else %}<p class="empty">The final result was not published.</p>{% endif %}</section>
+{% endblock %}

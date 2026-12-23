@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Sign in · Academic Projects{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Academic Project Lifecycle Management</p>
+  <h1>Sign in</h1>
+  <p class="muted">Administrators and students can sign in here.</p>
+  <form method="post" class="stacked-form">
+    <label>Email<input type="email" name="email" autocomplete="email" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="button primary">Sign in</button>
+  </form>
+</section>
+{% endblock %}

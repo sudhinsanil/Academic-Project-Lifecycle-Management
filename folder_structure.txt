@@ -1,0 +1,60 @@
+Folder PATH listing for volume Acer
+Volume serial number is B621-3CE1
+C:.
+¦   .env
+¦   .env.example
+¦   app.py
+¦   folder_structure.txt
+¦   README.md
+¦   requirements.txt
+¦   RESTART_UPDATED_PROJECT.bat
+¦   seed_admin.py
+¦   seed_demo_data.py
+¦   START_UPDATED_PROJECT.bat
+¦   
++---static
+¦       student.css
+¦       style.css
+¦       
++---templates
+¦       account_settings.html
+¦       admin_monitoring.html
+¦       admin_resources.html
+¦       admin_search.html
+¦       admin_support_requests.html
+¦       base.html
+¦       change_requests.html
+¦       cycles.html
+¦       cycle_detail.html
+¦       dashboard.html
+¦       edit_user.html
+¦       faculty_dashboard.html
+¦       faculty_project.html
+¦       faculty_questions.html
+¦       faculty_support_requests.html
+¦       final_review_sheet.html
+¦       login.html
+¦       module_form.html
+¦       proposal.html
+¦       student_dashboard.html
+¦       student_documents.html
+¦       student_final_result.html
+¦       student_modules.html
+¦       student_module_detail.html
+¦       student_profile.html
+¦       student_resources.html
+¦       student_reviews.html
+¦       student_viva.html
+¦       users.html
+¦       
++---uploads
+¦   +---2
+¦       +---7
+¦               0bea5a261fd547239eed5160b9f013f2_Screenshot_2026-07-28_141628.png
+¦               
++---__pycache__
+        app.cpython-311.pyc
+        app.cpython-312.pyc
+        seed_admin.cpython-311.pyc
+        seed_demo_data.cpython-312.pyc
+        

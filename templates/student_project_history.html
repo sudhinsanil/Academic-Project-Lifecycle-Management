@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Student record</p><h1>Completed projects</h1><p class="muted">Completed work is retained here separately from your current project workspace.</p></div></div>
+
+<section class="panel">
+  {% for project in projects %}
+  <article class="review-list">
+    <div class="panel-heading"><div><h2>{{ project.title }}</h2><p class="muted">{{ project.cycle_name }}{% if project.semester %} · Semester {{ project.semester }}{% endif %}<br>{{ project.group_name }} · {{ project.start_date }} to {{ project.end_date }}</p></div><span class="badge completed">Completed</span></div>
+    <p>{% if project.result_status == 'published' %}<span class="badge published">Final result published</span>{% else %}<span class="muted">Final result not published</span>{% endif %}</p>
+    <a class="button secondary" href="{{ url_for('student_completed_project', project_id=project.project_id) }}">View completed lifecycle</a>
+  </article>
+  {% else %}
+  <p class="empty">You do not have a completed project record yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

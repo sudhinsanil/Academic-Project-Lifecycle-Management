@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Project workspace</p><h1>Module plan</h1><p class="muted">Create the work modules, assign team members, then send the completed plan to your guide.</p></div>
+  {% if project %}<a class="button secondary" href="{{ url_for('student_change_requests') }}">Request a change</a>{% endif %}
+</div>
+{% if archived_project %}
+  <section class="panel empty-state"><h2>Project archived</h2><p class="muted">{{ archived_project.title }} was archived by the administrator. Modules and progress are unavailable unless the project is restored.</p></section>
+{% elif not project %}
+  <section class="panel empty-state"><h2>No current project</h2><p class="muted">Modules become available after your group submits a project proposal.</p></section>
+{% else %}
+  {% if plan_approved %}
+    <section class="panel form-note"><strong>Plan approved.</strong> Module names and assignments are now locked. Use “Request a change” if your guide needs to approve a later update.</section>
+  {% else %}
+    <section class="workflow-steps" aria-label="Module plan steps"><div><strong>1. Add modules</strong><span>Define the work</span></div><div><strong>2. Assign members</strong><span>Open each module</span></div><div><strong>3. Submit for review</strong><span>When work is ready</span></div></section>
+    <form method="post" action="{{ url_for('create_module') }}" class="panel stacked-form module-create-form">
+      <div><h2>Add a module</h2><p class="muted">Give each part of the project a clear name, such as “User interface” or “Database design”.</p></div>
+      <div class="form-row"><label>Module name<input name="module_name" required placeholder="Example: Database design"></label><label>Description<input name="description" placeholder="What this module covers"></label></div>
+      <div class="form-row"><label>Planned start<input name="planned_start_date" type="date"></label><label>Deadline<input name="deadline" type="date"></label></div>
+      <button class="button primary">Add module</button>
+    </form>
+  {% endif %}
+  <section class="panel module-list-panel">
+    <div class="panel-heading"><div><h2>Your modules</h2><p class="muted">Open a module to see its description, assignments, progress, and feedback.</p></div></div>
+    <table><thead><tr><th>Module</th><th>Team members</th><th>Progress</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for m in modules %}<tr><td><strong>{{ m.module_name }}</strong>{% if m.description %}<br><small class="muted">{{ m.description }}</small>{% endif %}</td><td>{{ m.assigned_names or 'Not assigned yet' }}</td><td>{{ m.current_progress_percentage }}%</td><td><span class="badge {{ m.display_status }}">{{ m.display_status|replace('_',' ') }}</span></td><td><a class="button secondary button-small" href="{{ url_for('student_module_detail', module_id=m.module_id) }}">Open module</a></td></tr>{% else %}<tr><td colspan="5" class="empty">No modules added yet.</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+  {% for r in plan_reviews %}<section class="panel review-note"><strong>{{ r.decision|replace('_',' ')|title }}</strong> — {{ r.remarks or 'No remarks' }} <small>{{ r.teacher_name }}</small></section>{% endfor %}
+{% endif %}
+{% endblock %}
